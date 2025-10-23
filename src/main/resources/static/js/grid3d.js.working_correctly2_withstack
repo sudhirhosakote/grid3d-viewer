@@ -1,0 +1,78 @@
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const container = document.getElementById("gridContainer");
+
+// Scene, Camera, Renderer
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeeeeee);
+
+const camera = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+camera.position.set(10, 10, 15);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+container.appendChild(renderer.domElement);
+
+// Lights
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambientLight);
+
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+directionalLight.position.set(10, 15, 10);
+scene.add(directionalLight);
+
+// Controls
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0, 0);
+controls.update();
+
+// Grid
+const gridHelper = new THREE.GridHelper(20, 20);
+scene.add(gridHelper);
+
+// ✅ Function to create a box
+function createBox(x, y, z, color) {
+  const geometry = new THREE.BoxGeometry(1, 1, 3);
+  const material = new THREE.MeshStandardMaterial({ color });
+  const box = new THREE.Mesh(geometry, material);
+  box.position.set(x, y, z);
+  scene.add(box);
+  return box;
+}
+
+// ✅ Create a stack of boxes (like a pile of containers)
+const colors = [0x0077ff, 0xff5555, 0x00cc66, 0xffaa00, 0x9933ff];
+const stackHeight = 5;
+const baseSize = 4;
+
+// Generate boxes in a grid-like stack
+for (let i = 0; i < baseSize; i++) {
+  for (let j = 0; j < baseSize; j++) {
+    const height = Math.floor(Math.random() * stackHeight) + 1; // random stack height
+    for (let k = 0; k < height; k++) {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      createBox(i - baseSize / 2, k + 0.5, j - baseSize / 2, color);
+    }
+  }
+}
+
+// ✅ Handle window resizing
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Animation loop
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
